@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Yemek Adresleme - Mikro </title>
+  <title>Yemek Adresleme</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for Excel import & export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -84,15 +84,15 @@
       <!-- Brand & Status -->
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 shrink-0 rounded-[14px] bg-[#007AFF] text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-          <i class="ph ph-cube text-xl font-bold"></i>
+          <i class="ph ph-fork-knife text-xl font-bold"></i>
         </div>
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-[15px] sm:text-[16px] font-bold text-slate-900 tracking-tight leading-tight truncate">Yemek Adresleme</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200/70 shrink-0">v4.0 Sabit Liste</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200/70 shrink-0">v4.0</span>
           </div>
           <p class="text-[11px] text-slate-500 font-medium truncate">
-            <span id="headerDbCount">287</span> Stok Kartı • Tam Liste
+            <span id="headerDbCount">287</span> Yemek Kartı • Mikro ERP Tam Liste
           </p>
         </div>
       </div>
@@ -121,8 +121,8 @@
   <div class="print-header p-6 pb-2">
     <div class="flex justify-between items-center border-b pb-3 mb-3">
       <div>
-        <h2 class="text-xl font-bold">DEPO RAF TOPLAMA VE ADRES LİSTESİ</h2>
-        <p class="text-xs text-gray-500">Mikro ERP Stok Depo Yer Kodları Güncelleme Formu</p>
+        <h2 class="text-xl font-bold">YEMEK ADRESLEME LİSTESİ</h2>
+        <p class="text-xs text-gray-500">Mikro ERP Yemek Yer Kodları Güncelleme Formu</p>
       </div>
       <div class="text-right text-xs text-gray-600">
         <p>Tarih: <span id="printDate"></span></p>
@@ -1061,7 +1061,457 @@ Kabak mücver..."></textarea>
     // 3. ADRESLEME VE SIRA YÖNETİMİ
     // =========================================================================
     function setMode(mode) {
-// ... existing code ... -->
+      document.getElementById('unselectedMode').value = mode;
+      const seqBtn = document.getElementById('modeSeqBtn');
+      const fixBtn = document.getElementById('modeFixBtn');
+
+      if (mode === 'sequential') {
+        seqBtn.className = 'flex-1 py-1.5 rounded-xl transition-all shadow-xs bg-white text-slate-900';
+        fixBtn.className = 'flex-1 py-1.5 rounded-xl transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        fixBtn.className = 'flex-1 py-1.5 rounded-xl transition-all shadow-xs bg-white text-slate-900';
+        seqBtn.className = 'flex-1 py-1.5 rounded-xl transition-all text-slate-600 hover:text-slate-900';
+      }
+
+      reindexAndRecalculate();
+    }
+
+    function updateLineCount() {
+      const raw = document.getElementById('orderInput').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      document.getElementById('inputLineCount').textContent = `${lines.length} ürün girildi`;
+    }
+
+    function clearInput() {
+      document.getElementById('orderInput').value = '';
+      matchedAItems = [];
+      currentUnmatched = [];
+      renderDuplicates([]);
+      renderUnmatched();
+      updateLineCount();
+      reindexAndRecalculate();
+      showToast('Liste tamamen temizlendi', 'info');
+    }
+
+    function loadSample(sampleNo) {
+      const samples = {
+        1: `Su böreği\nÇiğ köfte Sushi\nKabak mücver\nAcılı ezme\nRuz sal\nHaydarl\nBarbunya pilaki\nLahana sarma\nŞehriyeli cor\nMercimek cor\nEzogelin cor\nYayla cor\nHavuç tarator\nZaksuka\nBegendili köfte\nYeşil sebzeli noodle\nTav sebzeli noodle\nHad tav göğsü basmati\nNohutlu tav pil\nViyana sandviç\nKore sandviç\nIzgara tav şiş\nVegan köfte makarna\nHibdu etli siye\nBegendili tavuk sote\nMac cheese\nIzmir köfte\nEv köftesi\nTatlı ekşi\nKinoa kisiri\nHindi tandır\nAvokadolu fume somon bowl\nTahin pekmezli pankek\nDamla cik pankek\nKöri soslu tav\nDolutos`,
+        2: `Üç peynirli avokadolu\nTam buğdaylı hindi fümeki\nKaşar peynirli salamlı\nKaşar peynir zeytin ezmeli\nÇıtır tavuklu\nBeyaz peynirli zeytin ezmeli\nHindi füme kaşar peynirli\nCalıfornıa roll\nWhıte salmon\nDoritoslu calıfornıa roll\nKyoto mix\nDip sos\nTavuklu Sezer salata\nAvokadolu baklagil salatası\nFalafelli börek\nKuru cacıklı bıwl\nAvokadolu füme somon bowl\nHavuç Tarator\nTavuk döner dürüm`,
+        3: `Çiğköfte porsiyon\nZeytinyağlı lahana sarması\nŞakşuka\nKabak mücver\nZeytinyağlı biber dolması\nKısır\nBarbunya pilaki\nRus salatası\nTavuklu fettuccine\nNohutlu tavuklu pilav\nZeytinyağlı yaprak sarma\nHaşlanmış tavuk göğsü ve pirinç pilavı\nKuru patlıcan dolması\nTavuklu sebzeli noodle\nMakarna salatası\nFalefelli bowl\nDoritos colıforina roll\nDoritos onigiri ton balıklı\nDoritos onigiri colıforina\nKionalı tavuk köftesi ve sebze sote\nBezelye ve arpa şehriyeli pirinç pilavı\nİrmik helvası\nMercimek çorbası\nEzogelin çorbası\nŞehriyeli tavuk çorbası`,
+        4: `Haşlanmış tavuk göğsü basmati\nHindi tandır pilav\nFettucini\nKuru patlıcan dolma\nNohut pilav tavuk\nHaşlanmış tavuk göğsü pirinç pilavı\nTavuk sote\nmace cheese\nBeğendi köfte\nLazanya\nÇıtır tavuk\nÜç peynirli\nSosisli\nKore\ncalifornia onigiri\nHindi etlisi siyez bulgur\nYaprak sarma\nkyoto mix\nwhite salmon\ncalifornia roll\nkinoa kısır\nAcılı ezme\nHavuç Tarator\nSu böreği\nMakarna salatası\nÇiğ köfte porsiyon\nKabak mücver\nton balıklı onigiri\nEzogelin\nŞehriyeli tavuk çorbası\nAyran aşı\nMercimek çorbası\nKadınbudu köfte\nÇiğ köfte suşi\nKısır\nşakşuka\nrus salatası\nızgara tavuk ve şiş\nimam bayıldı\nZeytinyağlı taze fasülye\ndoritos california onigiri\ndoritos ton balıklı onigiri\ndoristos california sushi`
+      };
+
+      document.getElementById('orderInput').value = samples[sampleNo] || '';
+      updateLineCount();
+      processAddressing();
+    }
+
+    function processAddressing() {
+      const raw = document.getElementById('orderInput').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      matchedAItems = [];
+      currentUnmatched = [];
+      const duplicates = [];
+      const usedCodes = new Set();
+
+      for (const line of lines) {
+        const res = findBestMatch(line, MASTER_DATA, usedCodes);
+        if (res.status === 'matched') {
+          usedCodes.add(res.item.code);
+          matchedAItems.push(res.item);
+        } else if (res.status === 'duplicate') {
+          duplicates.push({ raw: line, matchedName: res.item.name });
+        } else if (res.status === 'unmatched') {
+          currentUnmatched.push(line);
+        }
+      }
+
+      renderDuplicates(duplicates);
+      renderUnmatched();
+      reindexAndRecalculate();
+
+      if (lines.length === 0) {
+        showToast('Liste boş, tüm ürünler B Grubu olarak gösteriliyor', 'info');
+      } else if (currentUnmatched.length > 0) {
+        showToast(`${matchedAItems.length} ürün eşleşti, ${currentUnmatched.length} ürün bulunamadı`, 'warn');
+      } else {
+        showToast(`${matchedAItems.length} ürün hatasız adreslendi!`, 'success');
+      }
+    }
+
+    function reindexAndRecalculate() {
+      const mode = document.getElementById('unselectedMode').value;
+      const aCodes = new Set(matchedAItems.map(item => item.code));
+
+      unselectedBItems = MASTER_DATA.filter(item => !aCodes.has(item.code));
+      currentResults = [];
+
+      // A Grubu (A-001, A-002, ...)
+      matchedAItems.forEach((item, idx) => {
+        const newLoc = `A-${String(idx + 1).padStart(3, '0')}`;
+        currentResults.push({
+          order: idx + 1,
+          newLoc,
+          code: item.code,
+          name: item.name,
+          oldLoc: item.oldLoc,
+          group: 'A',
+          aIndex: idx
+        });
+      });
+
+      // B Grubu (B-001'den sıralı veya sabit B-001)
+      unselectedBItems.forEach((item, idx) => {
+        const newLoc = mode === 'fixed' ? 'B-001' : `B-${String(idx + 1).padStart(3, '0')}`;
+        currentResults.push({
+          order: matchedAItems.length + idx + 1,
+          newLoc,
+          code: item.code,
+          name: item.name,
+          oldLoc: item.oldLoc,
+          group: 'B',
+          aIndex: -1
+        });
+      });
+
+      // İstatistikleri güncelle
+      const total = MASTER_DATA.length;
+      const aCount = matchedAItems.length;
+      const bCount = unselectedBItems.length;
+      const pct = total > 0 ? Math.round((aCount / total) * 100) : 0;
+
+      document.getElementById('statMatched').textContent = aCount;
+      document.getElementById('statUnmatched').textContent = bCount;
+      document.getElementById('statTotalDb').textContent = total;
+      document.getElementById('statMatchPercent').textContent = `%${pct} aktif`;
+      document.getElementById('bGroupCountLabel').textContent = `${bCount} ürün`;
+      document.getElementById('headerDbCount').textContent = total;
+
+      renderTable();
+    }
+
+    // =========================================================================
+    // 4. TABLO RENDER, FİLTRELEME VE HIZLI DÜZENLEME
+    // =========================================================================
+    function setFilter(filter) {
+      currentFilter = filter;
+      ['ALL', 'A', 'B'].forEach(key => {
+        const btn = document.getElementById(`filterBtn${key}`);
+        if (key === filter) {
+          btn.className = 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-2xs';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900';
+        }
+      });
+      renderTable();
+    }
+
+    function filterTable() {
+      renderTable();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('resultsTableBody');
+      const searchQ = cleanTrToAscii(document.getElementById('tableSearch').value.trim());
+
+      const filtered = currentResults.filter(row => {
+        if (currentFilter !== 'ALL' && row.group !== currentFilter) return false;
+        if (searchQ) {
+          const hay = cleanTrToAscii(`${row.newLoc} ${row.code} ${row.name} ${row.oldLoc}`);
+          return hay.includes(searchQ);
+        }
+        return true;
+      });
+
+      document.getElementById('tableRowCount').textContent = `${filtered.length} kayıt`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
+              Arama kriterine uygun ürün bulunamadı.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const isA = row.group === 'A';
+        const badgeClass = isA
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+          : 'bg-amber-50 text-amber-700 border-amber-200/80';
+
+        const actionHtml = isA
+          ? `<div class="inline-flex items-center gap-0.5">
+              <button onclick="moveItem(${row.aIndex}, -1)" ${row.aIndex === 0 ? 'disabled' : ''} title="Yukarı Taşı" class="p-1 rounded-lg hover:bg-slate-200/70 text-slate-500 disabled:opacity-30 transition">
+                <i class="ph ph-caret-up text-xs font-bold"></i>
+              </button>
+              <button onclick="moveItem(${row.aIndex}, 1)" ${row.aIndex === matchedAItems.length - 1 ? 'disabled' : ''} title="Aşağı Taşı" class="p-1 rounded-lg hover:bg-slate-200/70 text-slate-500 disabled:opacity-30 transition">
+                <i class="ph ph-caret-down text-xs font-bold"></i>
+              </button>
+              <button onclick="removeFromA('${escapeHtml(row.code)}')" title="A Grubu'ndan Çıkar" class="p-1 rounded-lg hover:bg-rose-100 text-rose-500 transition">
+                <i class="ph ph-x text-xs font-bold"></i>
+              </button>
+            </div>`
+          : `<button onclick="addToA('${escapeHtml(row.code)}')" title="A Grubu'na Ekle" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition active:scale-95">
+              + A'ya Al
+            </button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-2 px-2.5 text-center text-slate-400 font-mono text-[11px]">${row.order}</td>
+            <td class="py-2 px-2.5 text-center">
+              <span class="inline-block px-2 py-0.5 rounded-lg border font-mono font-bold text-[11px] ${badgeClass}">
+                ${escapeHtml(row.newLoc)}
+              </span>
+            </td>
+            <td class="py-2 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(row.code)}</td>
+            <td class="py-2 px-2.5 font-medium text-slate-800">${escapeHtml(row.name)}</td>
+            <td class="py-2 px-2.5 text-center font-mono text-[11px] text-slate-400">${escapeHtml(row.oldLoc)}</td>
+            <td class="py-2 px-2 text-center no-print">${actionHtml}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function moveItem(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= matchedAItems.length) return;
+      const temp = matchedAItems[index];
+      matchedAItems[index] = matchedAItems[targetIndex];
+      matchedAItems[targetIndex] = temp;
+      reindexAndRecalculate();
+    }
+
+    function removeFromA(code) {
+      matchedAItems = matchedAItems.filter(item => item.code !== code);
+      reindexAndRecalculate();
+      showToast('Ürün B Grubu\'na taşındı', 'info');
+    }
+
+    function addToA(code) {
+      if (matchedAItems.some(item => item.code === code)) return;
+      const found = MASTER_DATA.find(item => item.code === code);
+      if (!found) return;
+      matchedAItems.push(found);
+      reindexAndRecalculate();
+      showToast(`${found.name} → A-${String(matchedAItems.length).padStart(3, '0')}`, 'success');
+    }
+
+    function renderDuplicates(duplicates) {
+      const card = document.getElementById('duplicateAlertCard');
+      const list = document.getElementById('duplicateList');
+      const countText = document.getElementById('duplicateCountText');
+
+      if (!duplicates || duplicates.length === 0) {
+        card.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      card.classList.remove('hidden');
+      countText.textContent = `${duplicates.length} tekrarlanan satır atlandı`;
+      list.innerHTML = duplicates.map(d =>
+        `<li class="py-1 flex justify-between gap-2">
+          <span class="truncate">"${escapeHtml(d.raw)}"</span>
+          <span class="text-amber-700 font-semibold shrink-0">→ ${escapeHtml(d.matchedName)}</span>
+        </li>`
+      ).join('');
+    }
+
+    function renderUnmatched() {
+      const card = document.getElementById('unmatchedAlertCard');
+      const list = document.getElementById('unmatchedList');
+      const countText = document.getElementById('unmatchedCountText');
+
+      if (!currentUnmatched || currentUnmatched.length === 0) {
+        card.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+
+      card.classList.remove('hidden');
+      countText.textContent = `${currentUnmatched.length} ürün eşleştirilemedi`;
+
+      const usedCodes = new Set(matchedAItems.map(i => i.code));
+      const availableOptions = MASTER_DATA
+        .filter(item => !usedCodes.has(item.code))
+        .map(item => `<option value="${escapeHtml(item.code)}">${escapeHtml(item.name)} (${escapeHtml(item.code)})</option>`)
+        .join('');
+
+      list.innerHTML = currentUnmatched.map((rawLine, idx) => `
+        <div class="bg-white/90 rounded-2xl p-2.5 border border-rose-200/70 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-rose-800 text-[11px] truncate">"${escapeHtml(rawLine)}"</span>
+            <button onclick="dismissUnmatched(${idx})" class="text-slate-400 hover:text-rose-600 text-xs" title="Kaldır">
+              <i class="ph ph-x"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="manualSelect_${idx}" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-[11px] text-slate-700 focus:outline-none focus:border-blue-500">
+              <option value="">-- Stok kartı seçin --</option>
+              ${availableOptions}
+            </select>
+            <button onclick="manualAssign(${idx})" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 transition">
+              Ekle
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function dismissUnmatched(idx) {
+      currentUnmatched.splice(idx, 1);
+      renderUnmatched();
+    }
+
+    function manualAssign(idx) {
+      const sel = document.getElementById(`manualSelect_${idx}`);
+      if (!sel || !sel.value) {
+        showToast('Lütfen listeden bir yemek seçin', 'warn');
+        return;
+      }
+      const code = sel.value;
+      const found = MASTER_DATA.find(item => item.code === code);
+      if (found && !matchedAItems.some(i => i.code === code)) {
+        matchedAItems.push(found);
+      }
+      currentUnmatched.splice(idx, 1);
+      renderUnmatched();
+      reindexAndRecalculate();
+      showToast('Ürün manuel olarak A Grubu\'na eklendi', 'success');
+    }
+
+    // =========================================================================
+    // 5. EXCEL DIŞA AKTARIM, KOPYALAMA, YAZDIRMA & TOAST BİLDİRİMİ
+    // =========================================================================
+    function exportToExcel() {
+      try {
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel kütüphanesi yüklenemedi', 'warn');
+          return;
+        }
+
+        const wb = XLSX.utils.book_new();
+
+        // Sekme 1: Mikro ERP Direkt Aktarım (sto_kod, sto_isim, sto_yer_kod)
+        const erpRows = currentResults.map(r => ({
+          sto_kod: r.code,
+          sto_isim: r.name,
+          sto_yer_kod: r.newLoc
+        }));
+        const wsErp = XLSX.utils.json_to_sheet(erpRows);
+        wsErp['!cols'] = [{ wch: 18 }, { wch: 52 }, { wch: 14 }];
+        XLSX.utils.book_append_sheet(wb, wsErp, 'Mikro_ERP_Aktarim');
+
+        // Sekme 2: Sadece A Grubu (Toplama Listesi)
+        const aRows = currentResults
+          .filter(r => r.group === 'A')
+          .map(r => ({
+            Sira: r.order,
+            Yeni_Adres: r.newLoc,
+            sto_kod: r.code,
+            sto_isim: r.name,
+            Eski_Adres: r.oldLoc
+          }));
+        const wsA = XLSX.utils.json_to_sheet(aRows);
+        wsA['!cols'] = [{ wch: 8 }, { wch: 14 }, { wch: 18 }, { wch: 52 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsA, 'A_Grubu_Toplama');
+
+        // Sekme 3: Detaylı Tam Liste
+        const fullRows = currentResults.map(r => ({
+          Sira: r.order,
+          Yeni_Adres: r.newLoc,
+          sto_kod: r.code,
+          sto_isim: r.name,
+          Eski_Adres: r.oldLoc,
+          Grup: r.group === 'A' ? 'A Grubu' : 'B Grubu'
+        }));
+        const wsFull = XLSX.utils.json_to_sheet(fullRows);
+        wsFull['!cols'] = [{ wch: 8 }, { wch: 14 }, { wch: 18 }, { wch: 52 }, { wch: 12 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsFull, 'Tum_Liste_Detay');
+
+        const dateStr = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Yemek_Adresleme_${dateStr}.xlsx`);
+        showToast('Excel dosyası indirildi', 'success');
+      } catch (err) {
+        console.error('Excel export error:', err);
+        showToast('Excel oluşturulurken hata oluştu', 'warn');
+      }
+    }
+
+    function copyTableToClipboard() {
+      try {
+        const lines = ['sto_kod\tsto_isim\tsto_yer_kod'];
+        const source = currentFilter === 'ALL'
+          ? currentResults
+          : currentResults.filter(r => r.group === currentFilter);
+
+        source.forEach(r => {
+          lines.push(`${r.code}\t${r.name}\t${r.newLoc}`);
+        });
+
+        const text = lines.join('\n');
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
+
+        showToast(`${source.length} satır panoya kopyalandı`, 'success');
+      } catch (err) {
+        console.error('Clipboard error:', err);
+        showToast('Kopyalama başarısız oldu', 'warn');
+      }
+    }
+
+    function printOrderSheet() {
+      const now = new Date();
+      document.getElementById('printDate').textContent = now.toLocaleString('tr-TR');
+      document.getElementById('printTotal').textContent = `${matchedAItems.length} A Grubu / ${MASTER_DATA.length} Toplam`;
+      window.print();
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMsg');
+
+      msg.textContent = message;
+      if (type === 'warn') {
+        icon.className = 'ph ph-warning-circle text-amber-400 text-base';
+      } else if (type === 'info') {
+        icon.className = 'ph ph-info text-blue-400 text-base';
+      } else {
+        icon.className = 'ph ph-check-circle text-emerald-400 text-base';
+      }
+
+      toast.classList.remove('-translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('-translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // Giriş kutusundaki satır sayısını anlık güncelle
+    document.getElementById('orderInput').addEventListener('input', updateLineCount);
+
     window.onload = function() {
       document.getElementById('orderInput').value = '';
       document.getElementById('headerDbCount').textContent = MASTER_DATA.length;
