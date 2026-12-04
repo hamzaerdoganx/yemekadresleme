@@ -89,10 +89,10 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-[15px] sm:text-[16px] font-bold text-slate-900 tracking-tight leading-tight truncate">Depo Adres Dağıtıcı</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200/70 shrink-0">v3.1 Ortak</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200/70 shrink-0">v3.2 Tam Havuz</span>
           </div>
           <p class="text-[11px] text-slate-500 font-medium truncate">
-            <span id="headerDbCount">108</span> Stok Kartı • <span id="headerDbSource">Mikro ERP Ana Havuz</span>
+            <span id="headerDbCount">287</span> Stok Kartı • <span id="headerDbSource">Mikro ERP Ana Havuz</span>
           </p>
         </div>
       </div>
@@ -153,7 +153,7 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button id="resetDbBtn" onclick="resetMasterDatabase()" title="Varsayılan 108 Ürüne Dön" class="hidden text-[11px] text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-lg font-semibold transition">
+            <button id="resetDbBtn" onclick="resetMasterDatabase()" title="Varsayılan Tam Havuza Dön" class="hidden text-[11px] text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-lg font-semibold transition">
               Havuzu Sıfırla
             </button>
             <button onclick="clearInput()" title="Listeyi Temizle" class="text-xs text-slate-400 hover:text-rose-500 p-1.5 rounded-lg transition active:scale-90">
@@ -265,7 +265,7 @@ Kabak mücver..."></textarea>
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> B Grubu
           </span>
           <div class="flex items-baseline justify-between mt-1">
-            <span id="statUnmatched" class="text-xl sm:text-2xl font-bold font-mono text-slate-800">108</span>
+            <span id="statUnmatched" class="text-xl sm:text-2xl font-bold font-mono text-slate-800">287</span>
             <span class="text-[10px] text-slate-400">Atıl / Diğer</span>
           </div>
         </div>
@@ -276,7 +276,7 @@ Kabak mücver..."></textarea>
             <i class="ph ph-database text-xs"></i> Toplam Havuz
           </span>
           <div class="flex items-baseline justify-between mt-1">
-            <span id="statTotalDb" class="text-xl sm:text-2xl font-bold font-mono text-slate-800">108</span>
+            <span id="statTotalDb" class="text-xl sm:text-2xl font-bold font-mono text-slate-800">287</span>
             <span class="text-[10px] text-emerald-600 font-medium" id="statMatchPercent">%0 aktif</span>
           </div>
         </div>
@@ -300,7 +300,7 @@ Kabak mücver..."></textarea>
             <button onclick="setFilter('B')" id="filterBtnB" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900">B Grubu</button>
           </div>
 
-          <span class="text-[11px] text-slate-400 whitespace-nowrap font-medium" id="tableRowCount">108 kayıt</span>
+          <span class="text-[11px] text-slate-400 whitespace-nowrap font-medium" id="tableRowCount">287 kayıt</span>
         </div>
 
         <!-- Kaydırılabilir Tablo -->
@@ -340,117 +340,335 @@ Kabak mücver..."></textarea>
 
   <script>
     // =========================================================================
-    // 1. MASTER VERİTABANI (108 MİKRO ERP STOK KARTI - BİREBİR ORİJİNAL)
+    // 1. MASTER VERİTABANI (287 MİKRO ERP STOK KARTI - TAM LİSTE)
     // =========================================================================
     const DEFAULT_MASTER_DATA = [
-      { code: "4.1.1.25.0002", name: "VEGAN KÖFTE VE MAKARNA", oldLoc: "A-016" },
+      { code: "4.1.1.1.0002", name: "GELENEKSEL TÜRK KAHVALTISI", oldLoc: "C-001" },
+      { code: "4.1.1.1.0003", name: "KAHVALTI KASESİ", oldLoc: "C-001" },
+      { code: "4.1.1.25.0001", name: "VEGAN TATLI EKŞİ SOSLU NOHUT VE PİLAV", oldLoc: "C-001" },
+      { code: "4.1.1.25.0002", name: "VEGAN KÖFTE VE MAKARNA", oldLoc: "B-001" },
       { code: "4.1.1.25.0003", name: "VEGAN MUSAKKA VE PİRİNÇ PİLAVI", oldLoc: "B-002" },
-      { code: "4.1.1.26.0001", name: "CALIFORNIA ONIGIRI", oldLoc: "B-003" },
+      { code: "4.1.1.26.0001", name: "CALİFORNİA ONİGİRİ", oldLoc: "B-003" },
       { code: "4.1.1.26.0002", name: "TONBALIKLI ONİGİRİ", oldLoc: "B-004" },
-      { code: "4.1.1.26.0003", name: "DORITOS CALIFORNIA ONİGİRİ", oldLoc: "B-005" },
-      { code: "4.1.1.26.0004", name: "DORITOS TON BALIKLI ONİGİRİ", oldLoc: "B-006" },
-      { code: "4.1.2.1.0001", name: "HİNDİ FÜMELİ VE MOZZARELLALI OMLET & PATATES KAVURMA", oldLoc: "A-010" },
-      { code: "4.1.4.1.0002", name: "TAHİN PEKMEZLİ PANCAKE", oldLoc: "A-037" },
+      { code: "4.1.1.26.0003", name: "DORİTOS CALIFORNIA ONİGİRİ", oldLoc: "B-005" },
+      { code: "4.1.1.26.0004", name: "DORİTOS TON BALIKLI ONİGİRİ", oldLoc: "B-006" },
+      { code: "4.1.1.4.0001", name: "KAHVALTI TABAĞI", oldLoc: "C-001" },
+      { code: "4.1.2.1.0001", name: "HİNDİ FÜMELİ VE MOZZARELLALI OMLET & PATATES KAVURMA", oldLoc: "B-007" },
+      { code: "4.1.2.1.0002", name: "KAVURMALI VE CHEDDAR PEYNİRLİ OMLET", oldLoc: "C-001" },
+      { code: "4.1.2.1.0003", name: "ZZZ. HİNDİ FÜMELİ MOZZARELLALI OMLET VE PATATES KAVURMA 85*125", oldLoc: "C-001" },
+      { code: "4.1.2.4.0001", name: "BULUT OMLET & PATATES KAVURMA", oldLoc: "C-001" },
+      { code: "4.1.2.4.0002", name: "İSPANYOL OMLET", oldLoc: "C-001" },
+      { code: "4.1.2.7.0001", name: "GÖZ YUMURTALI BAZLAMA", oldLoc: "C-001" },
+      { code: "4.1.2.7.0002", name: "KAVURMALI BAZLAMA", oldLoc: "C-001" },
+      { code: "4.1.3.3.0001", name: "2 Lİ HAŞLANMIŞ YUMURTA", oldLoc: "C-001" },
+      { code: "4.1.4.1.0001", name: "PANCAKE", oldLoc: "C-001" },
+      { code: "4.1.4.1.0002", name: "TAHİN PEKMEZLİ PANCAKE", oldLoc: "B-008" },
       { code: "4.1.4.1.0003", name: "DAMLA ÇİKOLATALI PANCAKE", oldLoc: "B-009" },
-      { code: "4.2.1.5.0005", name: "HİNDİ FÜMELİ VE KAŞAR PEYNİRLİ SANDVİÇ", oldLoc: "B-010" },
-      { code: "4.2.1.5.0006", name: "KAŞAR PEYNİRLİ SALAMLI SANDVİÇ", oldLoc: "B-011" },
-      { code: "4.2.1.5.0007", name: "KAŞAR PEYNİRLİ ZEYTİN EZMELİ SANDVİÇ", oldLoc: "A-028" },
-      { code: "4.2.1.5.0008", name: "BEYAZ PEYNİRLİ ZEYTİN EZMELİ SANDVİÇ", oldLoc: "A-027" },
-      { code: "4.2.1.5.0009", name: "TAM BUĞDAYLI HİNDİ FÜMELİ VE KAŞARLI SANDVİÇ", oldLoc: "B-014" },
-      { code: "4.2.1.5.0010", name: "3 PEYNİRLİ AVOKADOLU SANDVİÇ", oldLoc: "B-015" },
-      { code: "4.2.1.5.0011", name: "ÇITIR TAVUKLU SANDVİÇ", oldLoc: "A-029" },
-      { code: "4.2.1.5.0012", name: "SOSİSLİ SANDVİÇ", oldLoc: "B-017" },
-      { code: "4.2.1.5.0013", name: "4 PEYNİRLİ PESTO SOSLU TOST", oldLoc: "A-005" },
-      { code: "4.2.1.5.0014", name: "TAM BUĞDAYLI 3 PEYNİRLİ KURU DOMATESLİ TOST", oldLoc: "A-006" },
-      { code: "4.2.1.7.0003", name: "CHEDDAR PEYNİRLİ PANELİ TAVUK WRAP", oldLoc: "A-007" },
-      { code: "4.2.1.7.0006", name: "TAVUK DÖNER DÜRÜM", oldLoc: "B-021" },
-      { code: "4.2.1.7.0008", name: "ÇİĞ KÖFTE DÜRÜM", oldLoc: "A-013" },
-      { code: "4.2.1.8.0006", name: "VİYANA EKMEKLİ SANDVİÇ", oldLoc: "B-023" },
-      { code: "4.2.1.8.0007", name: "KORE SANDVİÇ", oldLoc: "B-024" },
-      { code: "4.2.1.8.0009", name: "KUMRU SANDVİÇ", oldLoc: "B-025" },
-      { code: "4.2.2.1.0001", name: "AVOKADOLU BAKLAGİL SALATASI", oldLoc: "B-026" },
-      { code: "4.2.2.3.0001", name: "ERİŞTELİ TAVUK SALATA", oldLoc: "B-027" },
-      { code: "4.2.2.3.0002", name: "TAVUKLU SEZAR SALATA", oldLoc: "A-023" },
-      { code: "4.2.2.3.0004", name: "AKDENİZ SALATA", oldLoc: "B-029" },
-      { code: "4.2.2.4.0001", name: "TON BALIKLI SALATA", oldLoc: "B-030" },
-      { code: "4.2.3.1.0001", name: "FALAFELLİ BOWL", oldLoc: "A-025" },
-      { code: "4.2.3.3.0001", name: "KURU CACIKLI TAVUKLU TABULE BOWL", oldLoc: "A-026" },
-      { code: "4.2.3.4.0001", name: "AVOKADOLU FÜME SOMON BOWL", oldLoc: "A-024" },
-      { code: "4.2.3.4.0002", name: "POKE CALIFORNIA BOWL", oldLoc: "B-034" },
-      { code: "4.2.4.5.0001", name: "AYRAN AŞI ÇORBASI", oldLoc: "B-035" },
-      { code: "4.2.4.5.0002", name: "MERCİMEK ÇORBASI", oldLoc: "A-031" },
-      { code: "4.2.4.5.0003", name: "IZGARA DOMATES ÇORBASI", oldLoc: "B-037" },
-      { code: "4.2.4.5.0010", name: "HİNDİ TANDIR İÇ PİLAV", oldLoc: "B-038" },
-      { code: "4.2.4.5.0016", name: "ŞEHRİYELİ TAVUK ÇORBASI", oldLoc: "B-039" },
-      { code: "4.2.4.5.0017", name: "EZOGELİN ÇORBASI", oldLoc: "A-032" },
-      { code: "4.2.5.1.0001", name: "YEŞİL SEBZELİ NOODLE", oldLoc: "A-014" },
-      { code: "4.2.5.1.0002", name: "MAC&CHEESE", oldLoc: "A-008" },
-      { code: "4.2.5.1.0003", name: "PENNE ARABIATA", oldLoc: "A-015" },
-      { code: "4.2.5.2.0002", name: "LAZANYA", oldLoc: "B-044" },
-      { code: "4.2.5.3.0001", name: "TAVUKLU SEBZELİ NOODLE", oldLoc: "A-009" },
-      { code: "4.2.5.3.0002", name: "TAVUKLU FETTUCINE ALFREDO", oldLoc: "B-046" },
-      { code: "4.2.5.3.0003", name: "İTALYAN USULÜ TAVUK VE RİSOTTO", oldLoc: "B-047" },
-      { code: "4.2.8.4.0004", name: "EV KÖFTESİ", oldLoc: "B-048" },
-      { code: "4.2.8.4.0006", name: "BEĞENDİLİ KÖFTE", oldLoc: "B-049" },
-      { code: "4.2.8.4.0007", name: "KADINBUDU KÖFTE VE PATATES KAVURMA", oldLoc: "B-050" },
-      { code: "4.3.1.2.0001", name: "KURU PATLICAN DOLMA", oldLoc: "A-011" },
-      { code: "4.3.4.12.0005", name: "KURU FASULYE VE PİLAV", oldLoc: "B-052" },
-      { code: "4.3.4.12.0006", name: "İZMİR KÖFTE", oldLoc: "B-053" },
-      { code: "4.3.4.12.0007", name: "NOHUT VE PİRİNÇ PİLAVI", oldLoc: "A-003" },
-      { code: "4.3.4.12.0008", name: "BEZELYE VE PİRİNÇ PİLAVI", oldLoc: "B-055" },
-      { code: "4.3.4.2.0001", name: "IZGARA TAVUK ŞİŞ VE SİYEZ BULGURU", oldLoc: "A-012" },
-      { code: "4.3.4.2.0003", name: "KİNOALI TAVUK KÖFTESİ VE SEBZE SOTE", oldLoc: "A-004" },
-      { code: "4.3.4.2.0009", name: "BEĞENDİLİ TAVUK SOTE", oldLoc: "B-058" },
-      { code: "4.3.4.3.0001", name: "IZGARA TAVUK ETLİ BASMATİ PİRİNÇ PİLAVI", oldLoc: "A-001" },
-      { code: "4.3.4.3.0002", name: "TATLI EKŞİ SOSLU TAVUK SOTE VE ALFREDO SOSLU SPAGETTİ", oldLoc: "B-060" },
-      { code: "4.3.4.3.0003", name: "KÖRİ SOSLU TAVUK VE KEŞ PEYNİRLİ ERİŞTE", oldLoc: "B-061" },
-      { code: "4.3.4.3.0004", name: "KREMALI 3 MANTAR SOSLU TAVUKLU PANCARLI PENNE MAKARNA", oldLoc: "B-062" },
-      { code: "4.3.4.3.0006", name: "NOHUTLU PİLAV VE TAVUK", oldLoc: "A-018" },
-      { code: "4.3.4.3.0008", name: "HAŞLANMIŞ TAVUK GÖĞSÜ VE PİRİNÇ PİLAVI", oldLoc: "B-064" },
-      { code: "4.3.4.3.0009", name: "IZGARA TAVUK BUT VE PİRİNÇ PİLAVI", oldLoc: "A-017" },
-      { code: "4.3.4.3.0010", name: "PİLAV ÜSTÜ TAVUK DÖNER", oldLoc: "B-066" },
-      { code: "4.3.4.3.0012", name: "BALLI HARDALLI SUSAMLI TAVUK VE PİRİNÇ PİLAVI", oldLoc: "B-067" },
-      { code: "4.3.4.3.0014", name: "MARİNARA SOSLU TAVUK VE TEREYAĞLI MAKARNA", oldLoc: "B-068" },
-      { code: "4.3.4.3.0016", name: "HAŞLANMIŞ TAVUK GÖĞSÜ VE BASMATİ PİRİNÇ PİLAVI", oldLoc: "B-069" },
-      { code: "4.3.4.8.0001", name: "HİNDİ ETLİ SİYEZ BULGUR PİLAVI", oldLoc: "B-070" },
-      { code: "4.3.4.8.0004", name: "HİNDİ KAVURMA VE ARPA ŞEHRİYELİ PİRİNÇ PİLAVI", oldLoc: "B-071" },
-      { code: "4.3.4.8.0005", name: "SOYA SOSLU KREMALI HİNDİ VE SPAGETTİ MAKARNA", oldLoc: "A-002" },
-      { code: "4.4.1.1.0002", name: "KABAK MÜCVER", oldLoc: "B-073" },
-      { code: "4.4.1.1.0004", name: "KİNOA KISIRI", oldLoc: "A-039" },
-      { code: "4.4.1.1.0005", name: "PIRASA MÜCVER", oldLoc: "A-037" },
-      { code: "4.4.1.1.0008", name: "MAKARNA SALATASI", oldLoc: "B-076" },
-      { code: "4.4.1.1.0018", name: "ACILI EZME", oldLoc: "B-077" },
-      { code: "4.4.1.1.0021", name: "HAYDARİ", oldLoc: "A-035" },
-      { code: "4.4.1.1.0022", name: "ŞAKŞUKA", oldLoc: "B-079" },
-      { code: "4.4.1.1.0025", name: "ZEYTİNYAĞLI YAPRAK SARMA", oldLoc: "A-022" },
-      { code: "4.4.1.1.0026", name: "ZEYTİNYAĞLI LAHANA SARMA", oldLoc: "A-021" },
-      { code: "4.4.1.1.0029", name: "ZEYTİNYAĞLI TAZE FASULYE", oldLoc: "B-082" },
-      { code: "4.4.1.1.0030", name: "KISIR", oldLoc: "A-019" },
-      { code: "4.4.1.1.0039", name: "ATOM", oldLoc: "B-084" },
-      { code: "4.4.1.1.0040", name: "RUS SALATASI", oldLoc: "A-033" },
-      { code: "4.4.1.1.0043", name: "ZEYTİNYAĞLI İMAM BAYILDI", oldLoc: "B-086" },
-      { code: "4.4.1.1.0046", name: "ZEYTİNYAĞLI PIRASA", oldLoc: "B-087" },
-      { code: "4.4.1.1.0048", name: "ÇİĞ KÖFTE PORSİYON", oldLoc: "A-038" },
-      { code: "4.4.1.1.0049", name: "ÇİĞ KÖFTE SUSHİ", oldLoc: "B-089" },
-      { code: "4.4.1.1.0050", name: "HAVUÇ TARATOR", oldLoc: "A-034" },
-      { code: "4.4.1.1.0056", name: "SU BÖREĞİ", oldLoc: "B-091" },
-      { code: "4.4.1.1.0057", name: "ZEYTİNYAĞLI BARBUNYA PİLAKİ 250 GR", oldLoc: "B-092" },
-      { code: "4.4.1.1.0059", name: "VİŞNELİ YAPRAK SARMA", oldLoc: "A-020" },
-      { code: "4.4.1.1.0064", name: "ZEYTİNYAĞLI BİBER DOLMA", oldLoc: "B-094" },
-      { code: "4.4.1.1.0065", name: "DORITOS DOLUTOS", oldLoc: "B-095" },
-      { code: "4.4.1.1.0066", name: "DORITOS DİP SOS", oldLoc: "B-096" },
-      { code: "4.4.3.1.0001", name: "CALIFORNIA ROLL", oldLoc: "B-097" },
-      { code: "4.4.3.1.0007", name: "WHITE SALMON ROLL", oldLoc: "B-098" },
-      { code: "4.4.3.1.0016", name: "KYOTO MİX", oldLoc: "B-099" },
-      { code: "4.4.3.1.0017", name: "DORITOS CALIFORNIA ROLL", oldLoc: "B-100" },
-      { code: "4.4.4.1.0001", name: "İRMİK HELVASI", oldLoc: "A-036" },
-      { code: "4.4.6.1.0001", name: "LİMONATA 300 ML.", oldLoc: "B-102" },
-      { code: "4.4.6.1.0004", name: "PORTAKAL SUYU 300 ML.", oldLoc: "A-040" },
-      { code: "4.4.6.1.0010", name: "PORTAKAL SUYU 750 ML.", oldLoc: "A-041" },
-      { code: "4.4.6.1.0026", name: "HİBİSCUS İCE TEA 300 ML", oldLoc: "B-105" },
-      { code: "4.4.6.1.0027", name: "HİBİSCUS İCE TEA 750 ML", oldLoc: "B-106" },
-      { code: "4.4.6.1.0034", name: "VİŞNE HOŞAFI", oldLoc: "A-030" },
-      { code: "4.4.6.1.0035", name: "KAYISI HOŞAFI", oldLoc: "B-108" }
+      { code: "4.1.4.1.0009", name: "TAVUK BUT ACISIZ", oldLoc: "C-001" },
+      { code: "4.1.4.1.0011", name: "TAVUK BAGET", oldLoc: "C-001" },
+      { code: "4.1.4.1.0012", name: "IZGARA SOMON VE ARPA ŞEHRİYE PİLAVI", oldLoc: "C-001" },
+      { code: "4.1.4.1.0013", name: "ARPA ŞEHRİYELİ PİRİNÇ PİLAVI", oldLoc: "C-001" },
+      { code: "4.1.4.1.0014", name: "SEBZELİ BULGUR PİLAVI", oldLoc: "C-001" },
+      { code: "4.1.4.1.0015", name: "IZGARA BAGET VE PİRİNÇ PİLAVI", oldLoc: "C-001" },
+      { code: "4.1.7.1.0001", name: "ORMAN MEYVELİ YOĞURTLU GRANOLA", oldLoc: "C-001" },
+      { code: "4.1.7.2.0001", name: "GLUTENSİZ GRANOLA", oldLoc: "C-001" },
+      { code: "4.1.7.2.0002", name: "KAKAOLU YOĞURTLU GRANOLA", oldLoc: "C-001" },
+      { code: "4.1.7.2.0003", name: "KURU MEYVELİ YOĞURTLU MÜSLİ", oldLoc: "C-001" },
+      { code: "4.1.7.2.0004", name: "YER FISTIKLI MUZLU YOĞURTLU GRANOLA", oldLoc: "C-001" },
+      { code: "4.1.8.1.0001", name: "DEEP CLEAN", oldLoc: "C-001" },
+      { code: "4.1.8.1.0002", name: "DEEP THIN", oldLoc: "C-001" },
+      { code: "4.1.8.1.0003", name: "DEEP BREATH", oldLoc: "C-001" },
+      { code: "4.1.8.2.0001", name: "DEEP SWEET", oldLoc: "C-001" },
+      { code: "4.1.8.2.0002", name: "DEEP FRESH", oldLoc: "C-001" },
+      { code: "4.1.8.3.0001", name: "DEEP LOVE", oldLoc: "C-001" },
+      { code: "4.1.8.3.0002", name: "DEEP DREAM", oldLoc: "C-001" },
+      { code: "4.1.9.1.0001", name: "DOYURUCU SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.1.9.1.0002", name: "ÇİYALI SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.1.9.1.0003", name: "YEŞİL SPORCU SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.1.9.1.0004", name: "MUZ& ÇİLEK SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.1.9.1.0005", name: "KETEN TOHUMLU SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.1.9.1.0006", name: "FISTIK EZMELİ SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.1.9.1.0007", name: "BALBADEM SPORCU SMOOTHIE", oldLoc: "C-001" },
+      { code: "4.10.1.1.0001", name: "Trendyol Yemek", oldLoc: "C-001" },
+      { code: "4.10.1.1.0002", name: "Getir Yemek", oldLoc: "C-001" },
+      { code: "4.10.1.1.0003", name: "İftar Menusü 2025", oldLoc: "C-001" },
+      { code: "4.2.1.1.0001", name: "STEAK BAGET", oldLoc: "C-001" },
+      { code: "4.2.1.1.0002", name: "BEYAZ PEYNİRLİ BAGET", oldLoc: "C-001" },
+      { code: "4.2.1.1.0003", name: "ROZBİFLİ BAGET", oldLoc: "C-001" },
+      { code: "4.2.1.5.0001", name: "ROZBİFLİ CIABATTA", oldLoc: "C-001" },
+      { code: "4.2.1.5.0002", name: "ROSTO TAVUKLU CIABATTA", oldLoc: "C-001" },
+      { code: "4.2.1.5.0003", name: "HİNDİ FÜMELİ CIABATTA", oldLoc: "C-001" },
+      { code: "4.2.1.5.0004", name: "TON BALIKLI CIABATTA", oldLoc: "C-001" },
+      { code: "4.2.1.5.0005", name: "HİNDİ FÜMELİ VE KAŞAR PEYNİRLİ SANDVİÇ", oldLoc: "A-007" },
+      { code: "4.2.1.5.0006", name: "KAŞAR PEYNİRLİ SALAMLI SANDVİÇ", oldLoc: "A-003" },
+      { code: "4.2.1.5.0007", name: "KAŞAR PEYNİRLİ ZEYTİN EZMELİ SANDVİÇ", oldLoc: "A-004" },
+      { code: "4.2.1.5.0008", name: "BEYAZ PEYNİRLİ ZEYTİN EZMELİ SANDVİÇ", oldLoc: "A-006" },
+      { code: "4.2.1.5.0009", name: "TAM BUĞDAYLI HİNDİ FÜMELİ VE KAŞARLI SANDVİÇ", oldLoc: "A-002" },
+      { code: "4.2.1.5.0010", name: "3 PEYNİRLİ AVOKADOLU SANDVİÇ", oldLoc: "A-001" },
+      { code: "4.2.1.5.0011", name: "ÇITIR TAVUKLU SANDVİÇ", oldLoc: "A-005" },
+      { code: "4.2.1.5.0012", name: "SOSİSLİ SANDVİÇ", oldLoc: "B-010" },
+      { code: "4.2.1.5.0013", name: "4 PEYNİRLİ PESTO SOSLU TOST", oldLoc: "B-011" },
+      { code: "4.2.1.5.0014", name: "TAM BUĞDAYLI 3 PEYNİRLİ KURU DOMATESLİ TOST", oldLoc: "B-012" },
+      { code: "4.2.1.6.0001", name: "3 PEYNİRLİ BAGEL", oldLoc: "C-001" },
+      { code: "4.2.1.6.0002", name: "HİNDİ FÜMELİ BAGEL", oldLoc: "C-001" },
+      { code: "4.2.1.7.0001", name: "URFA DÜRÜM", oldLoc: "C-001" },
+      { code: "4.2.1.7.0002", name: "ADANA DÜRÜM", oldLoc: "C-001" },
+      { code: "4.2.1.7.0003", name: "CHEDDAR PEYNİRLİ PANELİ TAVUK WRAP", oldLoc: "B-013" },
+      { code: "4.2.1.7.0004", name: "TON BALIKLI WRAP", oldLoc: "C-001" },
+      { code: "4.2.1.7.0005", name: "ET DÖNER DÜRÜM", oldLoc: "C-001" },
+      { code: "4.2.1.7.0006", name: "TAVUK DÖNER DÜRÜM", oldLoc: "A-019" },
+      { code: "4.2.1.7.0007", name: "FALAFEL WRAP", oldLoc: "C-001" },
+      { code: "4.2.1.7.0008", name: "ÇİĞ KÖFTE DÜRÜM", oldLoc: "B-014" },
+      { code: "4.2.1.8.0001", name: "AKDENİZ SANDVİÇ", oldLoc: "C-001" },
+      { code: "4.2.1.8.0002", name: "TON BALIĞI SANDVİÇ", oldLoc: "C-001" },
+      { code: "4.2.1.8.0003", name: "FISTIK EZMELİ BALLI SANDVİÇ", oldLoc: "C-001" },
+      { code: "4.2.1.8.0004", name: "TON BALIKLI SANDVİÇ", oldLoc: "C-001" },
+      { code: "4.2.1.8.0005", name: "KÖRİ SOSLU TAVUK SANDVİÇ", oldLoc: "C-001" },
+      { code: "4.2.1.8.0006", name: "VİYANA EKMEKLİ SANDVİÇ", oldLoc: "B-015" },
+      { code: "4.2.1.8.0007", name: "KORE SANDVİÇ", oldLoc: "B-016" },
+      { code: "4.2.1.8.0008", name: "KRUTON", oldLoc: "C-001" },
+      { code: "4.2.1.8.0009", name: "KUMRU SANDVİÇ", oldLoc: "B-017" },
+      { code: "4.2.2.1.0001", name: "AVOKADOLU BAKLAGİL SALATASI", oldLoc: "A-014" },
+      { code: "4.2.2.1.0002", name: "AVOKADOLU HELLİM SALATA", oldLoc: "C-001" },
+      { code: "4.2.2.2.0001", name: "ROZBİFLİ SEBZE SALATA", oldLoc: "C-001" },
+      { code: "4.2.2.2.0002", name: "HİNDİ FÜMELİ YEŞİL SALATA", oldLoc: "C-001" },
+      { code: "4.2.2.3.0001", name: "ERİŞTELİ TAVUK SALATA", oldLoc: "B-018" },
+      { code: "4.2.2.3.0002", name: "TAVUKLU SEZAR SALATA", oldLoc: "A-013" },
+      { code: "4.2.2.3.0004", name: "AKDENİZ SALATA", oldLoc: "B-019" },
+      { code: "4.2.2.4.0001", name: "TON BALIKLI SALATA", oldLoc: "B-020" },
+      { code: "4.2.3.1.0001", name: "FALAFELLİ BOWL", oldLoc: "A-015" },
+      { code: "4.2.3.3.0001", name: "KURU CACIKLI TAVUKLU TABULE BOWL", oldLoc: "A-016" },
+      { code: "4.2.3.4.0001", name: "AVOKADOLU FÜME SOMON BOWL", oldLoc: "A-017" },
+      { code: "4.2.3.4.0002", name: "POKE CALIFORNIA BOWL", oldLoc: "B-021" },
+      { code: "4.2.4.2.0001", name: "SEBZELİ TAVUK ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.4.0001", name: "SEBZE ÇORBASI KIŞ", oldLoc: "C-001" },
+      { code: "4.2.4.4.0002", name: "SEBZE ÇORBASI YAZ", oldLoc: "C-001" },
+      { code: "4.2.4.5.0001", name: "AYRAN AŞI ÇORBASI", oldLoc: "B-022" },
+      { code: "4.2.4.5.0002", name: "MERCİMEK ÇORBASI", oldLoc: "B-023" },
+      { code: "4.2.4.5.0003", name: "IZGARA DOMATES ÇORBASI", oldLoc: "B-024" },
+      { code: "4.2.4.5.0004", name: "YAYLA ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0005", name: "BALKABAĞI ÇORBASI (ET SULU)", oldLoc: "C-001" },
+      { code: "4.2.4.5.0006", name: "BALKABAĞI ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0007", name: "KABAK TATLISI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0008", name: "AYVA TATLISI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0009", name: "EKMEK KADAYIFI TATLISI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0010", name: "HİNDİ TANDIR İÇ PİLAV", oldLoc: "B-025" },
+      { code: "4.2.4.5.0011", name: "KUZU TANDIR", oldLoc: "C-001" },
+      { code: "4.2.4.5.0012", name: "BÜTÜN HİNDİ VE İÇ PİLAV", oldLoc: "C-001" },
+      { code: "4.2.4.5.0013", name: "YARIM HİNDİ VE İÇ PİLAV", oldLoc: "C-001" },
+      { code: "4.2.4.5.0014", name: "BEYRAN ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0015", name: "ŞEHRİYELİ TAVUK ÇORBASI", oldLoc: "B-039" },
+      { code: "4.2.4.5.0016", name: "ACILI VE EKŞİLİ ÇORBA", oldLoc: "B-026" },
+      { code: "4.2.4.5.0017", name: "EZOGELİN ÇORBASI", oldLoc: "B-027" },
+      { code: "4.2.4.5.0018", name: "TARHANA ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0019", name: "İŞKEMBE ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0020", name: "KELLE PAÇA ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0021", name: "İKRAMLIK ŞEHRİYELİ TAVUK ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0022", name: "İKRAMLIK EZOGELİN ÇORBASI", oldLoc: "C-001" },
+      { code: "4.2.4.5.0023", name: "İKRAMLIK HİNDİ TANDIR İÇ PİLAV", oldLoc: "C-001" },
+      { code: "4.2.5.1.0001", name: "YEŞİL SEBZELİ NOODLE", oldLoc: "B-028" },
+      { code: "4.2.5.1.0002", name: "MAC&CHEESE", oldLoc: "B-029" },
+      { code: "4.2.5.1.0003", name: "PENNE ARABIATA", oldLoc: "B-030" },
+      { code: "4.2.5.1.0004", name: "SEBZELİ RAMEN", oldLoc: "C-001" },
+      { code: "4.2.5.1.0005", name: "KEŞ PEYNİRLİ ERİŞTE", oldLoc: "C-001" },
+      { code: "4.2.5.1.0006", name: "İKRAMLIK MAC&CHEESE", oldLoc: "C-001" },
+      { code: "4.2.5.2.0001", name: "ADAÇAYLI CANNELLONİ", oldLoc: "C-001" },
+      { code: "4.2.5.2.0002", name: "LAZANYA", oldLoc: "B-031" },
+      { code: "4.2.5.2.0003", name: "ETLİ SEBZELİ NOODLE", oldLoc: "C-001" },
+      { code: "4.2.5.2.0004", name: "ETLİ RAMEN", oldLoc: "C-001" },
+      { code: "4.2.5.2.0005", name: "SPAGETTİ BOLONEZ", oldLoc: "C-001" },
+      { code: "4.2.5.2.0006", name: "TAVUKLU RAMEN", oldLoc: "C-001" },
+      { code: "4.2.5.2.0007", name: "İKRAMLIK LAZANYA", oldLoc: "C-001" },
+      { code: "4.2.5.3.0001", name: "TAVUKLU SEBZELİ NOODLE", oldLoc: "B-032" },
+      { code: "4.2.5.3.0002", name: "TAVUKLU FETTUCINE ALFREDO", oldLoc: "B-033" },
+      { code: "4.2.5.3.0003", name: "İTALYAN USULÜ TAVUK VE RISOTTO", oldLoc: "B-034" },
+      { code: "4.2.5.3.0004", name: "TAVUK ŞİNİTZEL VE PİRİNÇ PİLAVI", oldLoc: "C-001" },
+      { code: "4.2.8.1.0001", name: "HÜNKARBEĞENDİ", oldLoc: "C-001" },
+      { code: "4.2.8.4.0001", name: "DANA ROSTO VE PATATES PÜRESİ", oldLoc: "C-001" },
+      { code: "4.2.8.4.0002", name: "EKŞİLİ KÖFTE", oldLoc: "C-001" },
+      { code: "4.2.8.4.0003", name: "KASAP KÖFTE VE GARNİTÜR", oldLoc: "C-001" },
+      { code: "4.2.8.4.0004", name: "EV KÖFTESİ", oldLoc: "B-035" },
+      { code: "4.2.8.4.0005", name: "AKÇAABAT KÖFTE VE GARNİTÜR", oldLoc: "C-001" },
+      { code: "4.2.8.4.0006", name: "BEĞENDİLİ KÖFTE", oldLoc: "B-036" },
+      { code: "4.2.8.4.0007", name: "KADINBUDU KÖFTE VE PATATES KAVURMA", oldLoc: "B-037" },
+      { code: "4.3.1.2.0001", name: "KURU PATLICAN DOLMA", oldLoc: "B-038" },
+      { code: "4.3.1.2.0002", name: "PESTO SOSLU IZGARA HELLİM PEYNİRİ ŞİŞ", oldLoc: "C-001" },
+      { code: "4.3.1.2.0003", name: "TAZE FESLEĞENLİ ZEYTİNYAĞLI İMAM BAYILDI", oldLoc: "C-001" },
+      { code: "4.3.1.2.0004", name: "TOFULU ZEYTİNYAĞLI SEBZE", oldLoc: "C-001" },
+      { code: "4.3.1.2.0005", name: "BALKABAĞI SİNKONTA", oldLoc: "C-001" },
+      { code: "4.3.1.2.0006", name: "İKRAMLIK KURU PATLICAN DOLMA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0001", name: "VEJETARYEN PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0002", name: "MARGARİTA PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0003", name: "MARGARİTA DİLİM PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0004", name: "VEJETARYEN DİLİM PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0005", name: "KARIŞIK DİLİM PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0006", name: "ANADOLU DİLİM PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.2.0007", name: "SEZAR SOSLU TAVUKLU DİLİM PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.3.0001", name: "ANADOLU PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.3.0002", name: "SEZAR SOSLU TAVUKLU PİZZA", oldLoc: "C-001" },
+      { code: "4.3.2.3.0003", name: "KARIŞIK PİZZA", oldLoc: "C-001" },
+      { code: "4.3.4.11.0001", name: "KREMALI ETLİ PENNE", oldLoc: "C-001" },
+      { code: "4.3.4.12.0001", name: "ETLİ İSPİR KURU FASULYE VE TEREYAĞLI PİLAV", oldLoc: "C-001" },
+      { code: "4.3.4.12.0002", name: "YAĞSIZ KIRMIZI ET VE BASMATİ PİRİNÇ PİLAVI", oldLoc: "C-001" },
+      { code: "4.3.4.12.0003", name: "KAVURMA VE PİLAV", oldLoc: "C-001" },
+      { code: "4.3.4.12.0004", name: "KADINBUDU KÖFTE VE PATATES PÜRESİ", oldLoc: "C-001" },
+      { code: "4.3.4.12.0005", name: "KURU FASULYE VE PİLAV", oldLoc: "B-039" },
+      { code: "4.3.4.12.0006", name: "İZMİR KÖFTE", oldLoc: "B-040" },
+      { code: "4.3.4.12.0007", name: "NOHUT VE PİRİNÇ PİLAVI", oldLoc: "B-041" },
+      { code: "4.3.4.12.0008", name: "BEZELYE VE PİRİNÇ PİLAVI", oldLoc: "B-042" },
+      { code: "4.3.4.12.0009", name: "İKRAMLIK İZMİR KÖFTE", oldLoc: "C-001" },
+      { code: "4.3.4.2.0001", name: "IZGARA TAVUK ŞİŞ VE SİYEZ BULGURU", oldLoc: "B-043" },
+      { code: "4.3.4.2.0002", name: "IZGARA TAVUK VE YEŞİL SOSLU MAKARNA", oldLoc: "C-001" },
+      { code: "4.3.4.2.0003", name: "KİNOALI TAVUK KÖFTESİ VE SEBZE SOTE", oldLoc: "B-044" },
+      { code: "4.3.4.2.0004", name: "TAVUK YAPRAK KANAT", oldLoc: "C-001" },
+      { code: "4.3.4.2.0005", name: "TAVUK KÖK KANAT", oldLoc: "C-001" },
+      { code: "4.3.4.2.0006", name: "TAVUK TACO", oldLoc: "C-001" },
+      { code: "4.3.4.2.0007", name: "ÇITIR TAVUK TACO", oldLoc: "C-001" },
+      { code: "4.3.4.2.0008", name: "TAVUK SOTE VE PİRİNÇ PİLAVI", oldLoc: "C-001" },
+      { code: "4.3.4.2.0009", name: "BEĞENDİLİ TAVUK SOTE", oldLoc: "B-045" },
+      { code: "4.3.4.2.0010", name: "TAVUK KANAT VE BULGUR PİLAVI", oldLoc: "C-001" },
+      { code: "4.3.4.2.0011", name: "AMBALAJ KILIFI - TAVUK KANAT VE BULGUR PİLAVI KAP", oldLoc: "C-001" },
+      { code: "4.3.4.2.0012", name: "KUZU KOKOREÇ", oldLoc: "C-001" },
+      { code: "4.3.4.3.0001", name: "IZGARA TAVUK ETLİ BASMATİ PİRİNÇ PİLAVI", oldLoc: "B-046" },
+      { code: "4.3.4.3.0002", name: "TATLI EKŞİ SOSLU TAVUK SOTE VE ALFREDO SOSLU SPAGETTI", oldLoc: "B-047" },
+      { code: "4.3.4.3.0003", name: "KÖRİ SOSLU TAVUK VE KEŞ PEYNİRLİ ERİŞTE", oldLoc: "B-048" },
+      { code: "4.3.4.3.0004", name: "KREMALI 3 MANTAR SOSLU TAVUKLU PANCARLI PENNE MAKARNA", oldLoc: "B-049" },
+      { code: "4.3.4.3.0005", name: "MARİNARA SOSLU TAVUK SOTE ZERDEÇALLI PATATES PÜRESİ", oldLoc: "C-001" },
+      { code: "4.3.4.3.0006", name: "NOHUTLU PİLAV VE TAVUK", oldLoc: "B-050" },
+      { code: "4.3.4.3.0007", name: "YEŞİL KÖRİLİ TAVUK ZERDEÇALLI PATATES PÜRESİ", oldLoc: "C-001" },
+      { code: "4.3.4.3.0008", name: "HAŞLANMIŞ TAVUK GÖĞÜSÜ VE PİRİNÇ PİLAVI", oldLoc: "B-051" },
+      { code: "4.3.4.3.0009", name: "IZGARA TAVUK BUT VE PİRİNÇ PİLAVI", oldLoc: "B-052" },
+      { code: "4.3.4.3.0010", name: "PİLAV ÜSTÜ TAVUK DÖNER", oldLoc: "B-053" },
+      { code: "4.3.4.3.0011", name: "EKŞİLİ KÖFTE VE BULGUR PİLAVI", oldLoc: "C-001" },
+      { code: "4.3.4.3.0012", name: "BALLI HARDALLI SUSAMLI TAVUK VE PİRİNÇ PİLAVI", oldLoc: "B-054" },
+      { code: "4.3.4.3.0013", name: "YEŞİL KÖRİLİ TAVUK VE TEREYAĞLI MAKARNA", oldLoc: "C-001" },
+      { code: "4.3.4.3.0014", name: "MARİNARA SOSLU TAVUK VE TEREYAĞLI MAKARNA", oldLoc: "B-055" },
+      { code: "4.3.4.3.0015", name: "MARİNA SOSLU TAVUK VE TEREYAĞLI MAKARNA", oldLoc: "C-001" },
+      { code: "4.3.4.3.0016", name: "HAŞLANMIŞ TAVUK GÖĞSÜ VE BASMATİ PİRİNÇ PİLAVI", oldLoc: "B-056" },
+      { code: "4.3.4.3.0017", name: "İKRAMLIK NOHUTLU PİLAV VE TAVUK", oldLoc: "C-001" },
+      { code: "4.3.4.8.0001", name: "HİNDİ ETLİ SİYEZ BULGUR PİLAVI", oldLoc: "B-057" },
+      { code: "4.3.4.8.0002", name: "SEBZELİ HİNDİ KÖFTESİ VE FIRINLANMIŞ PATATES", oldLoc: "C-001" },
+      { code: "4.3.4.8.0003", name: "HİNDİ ŞİNİTZEL", oldLoc: "C-001" },
+      { code: "4.3.4.8.0004", name: "HİNDİ KAVURMA VE ARPA ŞEHRİYELİ PİRİNÇ PİLAVI", oldLoc: "B-058" },
+      { code: "4.3.4.8.0005", name: "SOYA SOSLU KREMALI HİNDİ VE SPAGETTI MAKARNA", oldLoc: "B-059" },
+      { code: "4.3.4.8.0006", name: "YILBAŞI HİNDİ ROSTO VE İÇ PİLAV*", oldLoc: "C-001" },
+      { code: "4.3.4.8.0007", name: "İKRAMLIK HİNDİ ETLİ SİYEZ BULGUR PİLAVI", oldLoc: "C-001" },
+      { code: "4.4.1.1.0001", name: "ŞARKÜTERİ VE PEYNİR TABAĞI", oldLoc: "C-001" },
+      { code: "4.4.1.1.0002", name: "KABAK MÜCVER", oldLoc: "B-060" },
+      { code: "4.4.1.1.0003", name: "DOLGULU FIRIN MANTAR", oldLoc: "C-001" },
+      { code: "4.4.1.1.0004", name: "KİNOA KISIRI", oldLoc: "B-061" },
+      { code: "4.4.1.1.0005", name: "PIRASA MÜCVER", oldLoc: "B-062" },
+      { code: "4.4.1.1.0006", name: "MAKARNA SALATASI", oldLoc: "B-076" },
+      { code: "4.4.1.1.0007", name: "4 LÜ MEZE TABAĞI (ACILI EZME,KÖPOĞLU,KISIR,ÇERKEZ TAVUĞU)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0008", name: "4 LÜ MEZE TABAĞI(HAYDARİ,ŞAKŞUKA,MUHAMMARA,PATATES SALATASI)", oldLoc: "B-063" },
+      { code: "4.4.1.1.0009", name: "4 LÜ ZEYTİNYAĞLI SEBZE TABAĞI(ARPACIK SOĞANLI ISPANAK KAVURMA, BİBER DOLMA,ZEYTİNYAĞLI PORTAKALLI KEREVİZ,YAPRAK SARMA)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0010", name: "4 LÜ ZEYTİNYAĞLI SEBZE TABAĞI(LAHANA SARMA, PAZI KAVURMA, HAVUÇ SİNKONTA, ZEYTİNYAĞLI TAZE FASULYE)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0011", name: "PANCARLI HUMUS", oldLoc: "C-001" },
+      { code: "4.4.1.1.0012", name: "AVOKADOLU HUMUS", oldLoc: "C-001" },
+      { code: "4.4.1.1.0013", name: "HUMUS", oldLoc: "C-001" },
+      { code: "4.4.1.1.0014", name: "NARLI FİRİK TABULE", oldLoc: "C-001" },
+      { code: "4.4.1.1.0015", name: "PEYNİR TABAĞI", oldLoc: "C-001" },
+      { code: "4.4.1.1.0016", name: "ŞARKÜTERİ TABAĞI", oldLoc: "C-001" },
+      { code: "4.4.1.1.0017", name: "PATATES SALATASI", oldLoc: "C-001" },
+      { code: "4.4.1.1.0018", name: "ACILI EZME", oldLoc: "B-064" },
+      { code: "4.4.1.1.0019", name: "KÖPOĞLU", oldLoc: "C-001" },
+      { code: "4.4.1.1.0020", name: "ÇERKEZ TAVUĞU", oldLoc: "C-001" },
+      { code: "4.4.1.1.0021", name: "HAYDARİ", oldLoc: "B-065" },
+      { code: "4.4.1.1.0022", name: "ŞAKŞUKA", oldLoc: "B-066" },
+      { code: "4.4.1.1.0023", name: "MUHAMMARA", oldLoc: "C-001" },
+      { code: "4.4.1.1.0024", name: "ZEYTİNYAĞLI KEREVİZ", oldLoc: "C-001" },
+      { code: "4.4.1.1.0025", name: "ZEYTİNYAĞLI YAPRAK SARMA", oldLoc: "B-067" },
+      { code: "4.4.1.1.0026", name: "ZEYTİNYAĞLI LAHANA SARMA", oldLoc: "B-068" },
+      { code: "4.4.1.1.0027", name: "ZEYTİNYAĞLI PAZI KAVURMA", oldLoc: "C-001" },
+      { code: "4.4.1.1.0028", name: "HAVUÇ SİNKONTA", oldLoc: "C-001" },
+      { code: "4.4.1.1.0029", name: "ZEYTİNYAĞLI TAZE FASULYE", oldLoc: "B-069" },
+      { code: "4.4.1.1.0030", name: "KISIR", oldLoc: "B-070" },
+      { code: "4.4.1.1.0031", name: "4 LÜ MEZE TABAĞI (ISPANAK KAVURMA,HAYDARİ,ÇERKEZ TAVUĞU,Z.YAĞLI YAPRAK SARMA)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0032", name: "4 LÜ MEZE TABAĞI(BİBER DOLMA,Z.YAĞLI KEREVİZ,ISPANAK KAVURMA,HAYDARİ)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0033", name: "4 LÜ Z.YAĞLI SEBZE TABAĞI (PORTAKALLI KEREVİZ, ISPANAK KAVURMA, BİBER DOLMA, TAZE FASULYE", oldLoc: "C-001" },
+      { code: "4.4.1.1.0034", name: "4 LÜ SEBZE TABAĞI(Z.YAĞLI YAPRAK SARMA,Z.YAĞLI LAHANA SARMA,Z.YAĞLI PORT.KEREVİZ,PAZI KAVURMA)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0035", name: "4 LÜ SEBZE TABAĞI(Z.YAĞLI YAPRAK SARMA,Z.YAĞLI LAHANA SARMA,Z.YAĞLI PORT.KEREVİZ,PAZI KAVURMA)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0036", name: "4 LÜ Z.YAĞLI SEBZE TABAĞI (ISPANAK KAVURMA,Z.YAĞLI BİBER DOLMA,Z.YAĞLI YAPRAK SARMA,Z.YAĞLI LAHANA SARMA)", oldLoc: "C-001" },
+      { code: "4.4.1.1.0037", name: "ATOM", oldLoc: "C-001" },
+      { code: "4.4.1.1.0038", name: "RUS SALATASI", oldLoc: "C-001" },
+      { code: "4.4.1.1.0039", name: "ATOM", oldLoc: "B-071" },
+      { code: "4.4.1.1.0040", name: "RUS SALATASI", oldLoc: "B-072" },
+      { code: "4.4.1.1.0041", name: "ZEYTİNYAĞLI LAHANA SARMA", oldLoc: "C-001" },
+      { code: "4.4.1.1.0042", name: "ZEYTİNYAĞLI BARBUNYA PİLAKİ", oldLoc: "C-001" },
+      { code: "4.4.1.1.0043", name: "ZEYTİNYAĞLI İMAM BAYILDI", oldLoc: "B-073" },
+      { code: "4.4.1.1.0044", name: "ZEYTİNYAĞLI KABAK", oldLoc: "C-001" },
+      { code: "4.4.1.1.0046", name: "ZEYTİNYAĞLI PIRASA", oldLoc: "B-074" },
+      { code: "4.4.1.1.0047", name: "ZEYTİNYAĞLI KEREVİZ", oldLoc: "C-001" },
+      { code: "4.4.1.1.0048", name: "ÇİĞ KÖFTE PORSİYON", oldLoc: "B-075" },
+      { code: "4.4.1.1.0049", name: "ÇİĞ KÖFTE SUSHI", oldLoc: "B-076" },
+      { code: "4.4.1.1.0050", name: "HAVUÇ TARATOR", oldLoc: "A-018" },
+      { code: "4.4.1.1.0051", name: "HUMUS", oldLoc: "C-001" },
+      { code: "4.4.1.1.0052", name: "A101 ALTERNATİF1", oldLoc: "C-001" },
+      { code: "4.4.1.1.0053", name: "A101 ALTERNATİF2", oldLoc: "C-001" },
+      { code: "4.4.1.1.0054", name: "A101 ALTERNATİF3", oldLoc: "C-001" },
+      { code: "4.4.1.1.0055", name: "KİMCHİ", oldLoc: "C-001" },
+      { code: "4.4.1.1.0056", name: "SU BÖREĞİ", oldLoc: "B-077" },
+      { code: "4.4.1.1.0057", name: "ZEYTİNYAĞLI BARBUNYA PİLAKİ 250 GR", oldLoc: "B-078" },
+      { code: "4.4.1.1.0059", name: "VİŞNELİ YAPRAK SARMA", oldLoc: "B-079" },
+      { code: "4.4.1.1.0060", name: "İKRAMLIK KISIR", oldLoc: "C-001" },
+      { code: "4.4.1.1.0061", name: "İKRAMLIK ŞAKŞUKA", oldLoc: "C-001" },
+      { code: "4.4.1.1.0062", name: "İKRAMLIK ÇİĞKÖFTE PORSİYON", oldLoc: "C-001" },
+      { code: "4.4.1.1.0063", name: "İKRAMLIK SU BÖREĞİ", oldLoc: "C-001" },
+      { code: "4.4.1.1.0064", name: "ZEYTİNYAĞLI BİBER DOLMA", oldLoc: "B-080" },
+      { code: "4.4.1.1.0065", name: "DORİTOS DOLUTOS", oldLoc: "B-081" },
+      { code: "4.4.1.1.0066", name: "DORİTOS DİP SOS", oldLoc: "A-012" },
+      { code: "4.4.2.1.0001", name: "TAVUK BURGER", oldLoc: "C-001" },
+      { code: "4.4.2.1.0002", name: "CHEESEBURGER", oldLoc: "C-001" },
+      { code: "4.4.2.1.0003", name: "VEGAN BURGER", oldLoc: "C-001" },
+      { code: "4.4.2.1.0004", name: "VEJETARYEN BURGER", oldLoc: "C-001" },
+      { code: "4.4.3.1.0001", name: "CALIFORNIA ROLL", oldLoc: "A-008" },
+      { code: "4.4.3.1.0002", name: "CANADA ROLL", oldLoc: "C-001" },
+      { code: "4.4.3.1.0003", name: "HOT SET 8 PARÇA", oldLoc: "C-001" },
+      { code: "4.4.3.1.0004", name: "ROLL SET 8 PARÇA", oldLoc: "C-001" },
+      { code: "4.4.3.1.0005", name: "ROLL SET 24 PARÇA", oldLoc: "C-001" },
+      { code: "4.4.3.1.0006", name: "SESAME ROLL", oldLoc: "C-001" },
+      { code: "4.4.3.1.0007", name: "WHITE SALMON ROLL", oldLoc: "A-009" },
+      { code: "4.4.3.1.0008", name: "ŞEFİN SPESİYALİ 24 PARÇA", oldLoc: "C-001" },
+      { code: "4.4.3.1.0009", name: "PHILADELPHIA ROLL", oldLoc: "C-001" },
+      { code: "4.4.3.1.0014", name: "CRUNCHY EBI ROLL", oldLoc: "C-001" },
+      { code: "4.4.3.1.0015", name: "GİMBAP", oldLoc: "C-001" },
+      { code: "4.4.3.1.0016", name: "KYOTO MİX", oldLoc: "A-011" },
+      { code: "4.4.3.1.0017", name: "DORİTOS CALIFORNIA ROLL", oldLoc: "A-010" },
+      { code: "4.4.4.1.0001", name: "İRMİK HELVASI", oldLoc: "B-082" },
+      { code: "4.4.4.1.0002", name: "AYVA TATLISI", oldLoc: "C-001" },
+      { code: "4.4.4.1.0003", name: "ŞEKERPARE TATLISI", oldLoc: "C-001" },
+      { code: "4.4.4.1.0004", name: "KEMALPAŞA TATLISI", oldLoc: "C-001" },
+      { code: "4.4.4.1.0005", name: "GÜLLAÇ TATLISI", oldLoc: "C-001" },
+      { code: "4.4.4.1.0006", name: "BROWNIE", oldLoc: "C-001" },
+      { code: "4.4.4.2.0007", name: "PATLICAN", oldLoc: "C-001" },
+      { code: "4.4.4.2.0013", name: "KABAK", oldLoc: "C-001" },
+      { code: "4.4.6.1.0001", name: "LİMONATA 300 ML.", oldLoc: "B-083" },
+      { code: "4.4.6.1.0002", name: "NANELİ LİMONATA 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0003", name: "ÇİLEKLİ LİMONATA 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0004", name: "PORTAKAL SUYU 300 ML.", oldLoc: "B-084" },
+      { code: "4.4.6.1.0005", name: "HAVUÇ,NAR SUYU 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0006", name: "PORTAKAL, NAR SUYU 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0007", name: "PORTAKAL, GREYFURT SUYU 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0008", name: "PORTAKAL, LİMON, ZENCEFİL 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0009", name: "LİMONATA 750 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0010", name: "PORTAKAL SUYU 750 ML.", oldLoc: "B-085" },
+      { code: "4.4.6.1.0012", name: "PORTAKAL, NAR SUYU 750 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0014", name: "HAVUÇ,NAR SUYU 750 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0015", name: "HH.PORTAKAL SUYU 300 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0022", name: "PORTAKAL,GREYFURT SUYU 750 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0023", name: "PORTAKAL,LİMON,ZENCEFİL SUYU 750 ML.", oldLoc: "C-001" },
+      { code: "4.4.6.1.0026", name: "HİBİSCUS ICE TEA 300 ML", oldLoc: "B-086" },
+      { code: "4.4.6.1.0027", name: "HİBİSCUS ICE TEA 750 ML", oldLoc: "B-087" },
+      { code: "4.4.6.1.0034", name: "VİŞNE HOŞAFI", oldLoc: "B-088" },
+      { code: "4.4.6.1.0035", name: "KAYISI HOŞAFI", oldLoc: "B-089" },
+      { code: "6.2.2.3.0001", name: "BBM ERİŞTELİ TAVUK SALATA", oldLoc: "C-001" },
+      { code: "6.2.2.4.0001", name: "BBM TON BALIKLI SALATA", oldLoc: "C-001" },
+      { code: "6.2.3.1.0001", name: "BBM FALAFELLİ BOWL", oldLoc: "C-001" },
+      { code: "6.2.5.1.0002", name: "BBM MAC&CHEESE", oldLoc: "C-001" },
+      { code: "6.3.4.12.0005", name: "BBM KURU FASULYE VE PİLAV", oldLoc: "C-001" },
+      { code: "6.3.4.12.0008", name: "BBM BEZELYE VE PİRİNÇ PİLAVI", oldLoc: "C-001" },
+      { code: "6.4.3.1.0001", name: "BBM CALIFORNIA ROLL", oldLoc: "C-001" },
+      { code: "6.4.3.1.0007", name: "BBM WHITE SALMON ROLL", oldLoc: "C-001" }
     ];
 
     let MASTER_DATA = [...DEFAULT_MASTER_DATA];
@@ -551,7 +769,7 @@ Kabak mücver..."></textarea>
       'cigkofte': 'cig kofte',
       'imambayildi': 'imam bayildi',
       'maccheese': 'mac cheese',
-      'yayla': 'ayran asi'
+      'gogusu': 'gogsu'
     };
 
     // Anlamsız dolgu kelimeler
@@ -607,9 +825,20 @@ Kabak mücver..."></textarea>
       "kremalimantarli": "4.3.4.3.0004",
       "tavuksote": "4.3.4.2.0009",
       "begendilitavuksote": "4.3.4.2.0009",
-      "yaylacor": "4.2.4.5.0001",
-      "yaylacorbasi": "4.2.4.5.0001",
+      "yaylacor": "4.2.4.5.0004",
+      "yaylacorbasi": "4.2.4.5.0004",
       "ayranasi": "4.2.4.5.0001",
+      "sehriyelicor": "4.2.4.5.0015",
+      "sehriyelitavukcorbasi": "4.2.4.5.0015",
+      "makarnasal": "4.4.1.1.0006",
+      "makarnasalatasi": "4.4.1.1.0006",
+      "ruzsal": "4.4.1.1.0040",
+      "russalatasi": "4.4.1.1.0040",
+      "atom": "4.4.1.1.0039",
+      "lahanasarma": "4.4.1.1.0026",
+      "zeytinyaglilahanasarma": "4.4.1.1.0026",
+      "zeytinyaglilahanasarmasi": "4.4.1.1.0026",
+      "barbunyapilaki": "4.4.1.1.0057",
       "falafelliborek": "4.2.3.1.0001",
       "falafelli": "4.2.3.1.0001",
       "avokadolufumesomonborek": "4.2.3.4.0001",
@@ -694,7 +923,8 @@ Kabak mücver..."></textarea>
     const DISTINGUISHING_KEYS = [
       'doritos', 'visneli', 'kinoa', 'basmati', 'bugdayli', 'onigiri', 'roll',
       'tost', 'durum', 'wrap', 'salatasi', 'bowl', 'corbasi', 'sushi', 'porsiyon',
-      '750', '300', 'yesil', 'beyaz', 'kasar', 'salamli', 'zeytin', 'vegan'
+      '750', '300', 'yesil', 'beyaz', 'kasar', 'salamli', 'zeytin', 'vegan',
+      'ikramlik', 'bbm', 'zzz', 'tabagi', 'dilim', 'ambalaj'
     ];
 
     /**
@@ -725,12 +955,17 @@ Kabak mücver..."></textarea>
         }
       }
 
-      // 2. Birebir normalize isim eşleşmesi
-      const exactItem = masterList.find(m => normalizeCompact(m.name) === qCompact);
-      if (exactItem) {
-        return usedCodes.has(exactItem.code)
-          ? { status: 'duplicate', item: exactItem }
-          : { status: 'matched', item: exactItem };
+      // 2. Birebir normalize isim eşleşmesi (Aynı isimde birden fazla kart varsa aktif A/B öncelikli)
+      const exactMatches = masterList.filter(m => normalizeCompact(m.name) === qCompact);
+      if (exactMatches.length > 0) {
+        exactMatches.sort((a, b) => {
+          const aActive = a.oldLoc && !a.oldLoc.startsWith('C-') ? 1 : 0;
+          const bActive = b.oldLoc && !b.oldLoc.startsWith('C-') ? 1 : 0;
+          return bActive - aActive;
+        });
+        const unusedExact = exactMatches.find(m => !usedCodes.has(m.code));
+        if (unusedExact) return { status: 'matched', item: unusedExact };
+        return { status: 'duplicate', item: exactMatches[0] };
       }
 
       // 3. Ağırlıklı Çoklu Skorlama Motoru (Tüm Havuzda Puanla)
@@ -779,17 +1014,22 @@ Kabak mücver..."></textarea>
           if (inQ && inI) {
             score += 12; // İkisinde de var -> büyük ödül
           } else if (!inQ && inI) {
-            // Sorguda olmayan kritik ayrıştırıcı (ör: doritos, visneli, kinoa, bugdayli, 750)
-            if (['doritos', 'visneli', 'kinoa', 'bugdayli', 'vegan', '750'].includes(key)) {
-              score -= 22;
+            // Sorguda olmayan kritik ayrıştırıcı (ör: doritos, visneli, kinoa, ikramlik, bbm, tabagi)
+            if (['doritos', 'visneli', 'kinoa', 'bugdayli', 'vegan', '750', 'ikramlik', 'bbm', 'zzz', 'tabagi', 'ambalaj'].includes(key)) {
+              score -= 26;
             } else {
               score -= 5;
             }
           } else if (inQ && !inI) {
-            if (['doritos', 'visneli', 'kinoa', 'onigiri', 'roll', 'sushi', 'porsiyon', '750', '300'].includes(key)) {
+            if (['doritos', 'visneli', 'kinoa', 'onigiri', 'roll', 'sushi', 'porsiyon', '750', '300', 'ikramlik', 'bbm'].includes(key)) {
               score -= 25;
             }
           }
+        }
+
+        // Aktif A/B grubu stoklarına C-001 pasif stoklara karşı öncelik ver
+        if (item.oldLoc && !item.oldLoc.startsWith('C-')) {
+          score += 6;
         }
 
         // Tek kelimelik sorgularda kısa ve net isimleri ödüllendir
@@ -941,7 +1181,7 @@ Kabak mücver..."></textarea>
         window.resetMasterInCloud();
       }
 
-      showToast('Varsayılan 108 ürünlük havuza dönüldü', 'success');
+      showToast(`Varsayılan ${MASTER_DATA.length} ürünlük tam havuza dönüldü`, 'success');
       if (document.getElementById('orderInput').value.trim()) {
         processAddressing();
       } else {
@@ -1303,10 +1543,13 @@ Kabak mücver..."></textarea>
 
     function clearInput() {
       document.getElementById('orderInput').value = '';
-      updateLineCount();
+      matchedAItems = [];
       currentUnmatched = [];
+      updateLineCount();
       document.getElementById('unmatchedAlertCard').classList.add('hidden');
       document.getElementById('duplicateAlertCard').classList.add('hidden');
+      reindexAndRecalculate();
+      showToast('Liste tamamen sıfırlandı', 'success');
     }
 
     function updateLineCount() {
@@ -1559,7 +1802,11 @@ doristos california sushi`
     }
 
     window.onload = function() {
-      loadSample(1);
+      document.getElementById('orderInput').value = '';
+      matchedAItems = [];
+      currentUnmatched = [];
+      updateLineCount();
+      reindexAndRecalculate();
     };
   </script>
 
