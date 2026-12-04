@@ -89,7 +89,7 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <h1 class="text-[15px] sm:text-[16px] font-bold text-slate-900 tracking-tight leading-tight truncate">Depo Adres Dağıtıcı</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200/70 shrink-0">v3.0 Fix</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200/70 shrink-0">v3.1 Ortak</span>
           </div>
           <p class="text-[11px] text-slate-500 font-medium truncate">
             <span id="headerDbCount">108</span> Stok Kartı • <span id="headerDbSource">Mikro ERP Ana Havuz</span>
@@ -99,11 +99,11 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-2 no-print shrink-0">
-        <!-- Upload Master Excel -->
+        <!-- Upload Master Excel to Shared Cloud Catalog -->
         <input type="file" id="masterExcelInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleMasterExcelUpload(event)">
-        <button onclick="document.getElementById('masterExcelInput').click()" title="Kendi Excel Havuzunu Yükle (YEMEK ADRESLERİ.xlsx)" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/80 shadow-2xs transition flex items-center gap-1.5 active:scale-95">
-          <i class="ph ph-upload-simple text-sm text-blue-600 font-bold"></i>
-          <span class="hidden md:inline">Excel Yükle</span>
+        <button onclick="document.getElementById('masterExcelInput').click()" title="Excel Yükle ve Herkes İçin Ortak Havuza Kaydet" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/80 shadow-2xs transition flex items-center gap-1.5 active:scale-95">
+          <i class="ph ph-cloud-arrow-up text-sm text-blue-600 font-bold"></i>
+          <span class="hidden md:inline">Ortak Havuz Yükle</span>
         </button>
 
         <button onclick="printOrderSheet()" title="Yazdır veya PDF Kaydet" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/80 shadow-2xs transition items-center gap-1.5 active:scale-95">
@@ -890,13 +890,20 @@ Kabak mücver..."></textarea>
           }
 
           MASTER_DATA = parsed;
-          try {
-            localStorage.setItem('depo_custom_master_data', JSON.stringify(parsed));
-            localStorage.setItem('depo_custom_master_name', file.name);
-          } catch (err) { /* ignore storage quota */ }
+          updateDatabaseHeader(`${file.name} (Ortak Havuz)`, true);
 
-          updateDatabaseHeader(file.name, true);
-          showToast(`${file.name} yüklendi! (${parsed.length} ürün)`, 'success');
+          // Ortak bulut havuzuna kaydet (tüm kullanıcılar otomatik alır)
+          if (typeof window.saveMasterToCloud === 'function') {
+            window.saveMasterToCloud(parsed, file.name).then((saved) => {
+              if (saved) {
+                showToast(`${file.name} herkese yayınlandı! (${parsed.length} ürün)`, 'success');
+              } else {
+                showToast(`${file.name} yüklendi (${parsed.length} ürün)`, 'success');
+              }
+            });
+          } else {
+            showToast(`${file.name} yüklendi (${parsed.length} ürün)`, 'success');
+          }
 
           // Mevcut liste varsa yeniden hesapla
           if (document.getElementById('orderInput').value.trim()) {
@@ -928,16 +935,31 @@ Kabak mücver..."></textarea>
 
     function resetMasterDatabase() {
       MASTER_DATA = [...DEFAULT_MASTER_DATA];
-      try {
-        localStorage.removeItem('depo_custom_master_data');
-        localStorage.removeItem('depo_custom_master_name');
-      } catch (err) {}
       updateDatabaseHeader('Mikro ERP Ana Havuz', false);
+
+      if (typeof window.resetMasterInCloud === 'function') {
+        window.resetMasterInCloud();
+      }
+
       showToast('Varsayılan 108 ürünlük havuza dönüldü', 'success');
       if (document.getElementById('orderInput').value.trim()) {
         processAddressing();
+      } else {
+        recalculateBGroup();
       }
     }
+
+    // Ortak bulut havuzundan gelen güncel listeyi anlık uygula
+    window.applyCloudMasterData = function(parsed, sourceName, isCustom) {
+      if (!Array.isArray(parsed) || parsed.length === 0) return;
+      MASTER_DATA = parsed;
+      updateDatabaseHeader(`${sourceName} (Ortak)`, isCustom);
+      if (document.getElementById('orderInput').value.trim()) {
+        processAddressing();
+      } else {
+        recalculateBGroup();
+      }
+    };
 
     // =========================================================================
     // 4. ADRESLEME VE SIRA YÖNETİMİ
@@ -1536,22 +1558,96 @@ doristos california sushi`
       }, 2800);
     }
 
-    // Başlangıçta varsa kayıtlı özel Excel havuzunu yükle
     window.onload = function() {
-      try {
-        const savedData = localStorage.getItem('depo_custom_master_data');
-        const savedName = localStorage.getItem('depo_custom_master_name');
-        if (savedData) {
-          const parsed = JSON.parse(savedData);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            MASTER_DATA = parsed;
-            updateDatabaseHeader(savedName || 'Özel Excel Havuzu', true);
-          }
-        }
-      } catch (err) {}
-
       loadSample(1);
     };
+  </script>
+
+  <!-- Ortak Bulut Havuzu Senkronizasyon Modülü -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        const catalogDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'depo_master_catalog', 'shared_list');
+
+        // Ortak havuza kaydetme (1 kez yüklenir, herkes görür)
+        window.saveMasterToCloud = async function(parsed, fileName) {
+          if (!currentUser) return false;
+          try {
+            await setDoc(catalogDocRef, {
+              itemsJson: JSON.stringify(parsed),
+              sourceName: fileName || 'Ortak Depo Havuzu',
+              itemCount: parsed.length,
+              updatedAt: new Date().toISOString(),
+              updatedBy: currentUser.uid
+            });
+            return true;
+          } catch (err) {
+            console.error("Ortak havuz kayıt hatası:", err);
+            return false;
+          }
+        };
+
+        // Ortak havuzu sıfırlama
+        window.resetMasterInCloud = async function() {
+          if (!currentUser) return false;
+          try {
+            await deleteDoc(catalogDocRef);
+            return true;
+          } catch (err) {
+            console.error("Ortak havuz sıfırlama hatası:", err);
+            return false;
+          }
+        };
+
+        // Önce kimlik doğrulama, ardından canlı dinleme başlat
+        (async function initCloudSync() {
+          try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+              currentUser = cred.user;
+            } else {
+              const cred = await signInAnonymously(auth);
+              currentUser = cred.user;
+            }
+
+            if (!currentUser) return;
+
+            onSnapshot(catalogDocRef, (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                if (data && data.itemsJson) {
+                  try {
+                    const parsed = JSON.parse(data.itemsJson);
+                    if (Array.isArray(parsed) && parsed.length > 0 && typeof window.applyCloudMasterData === 'function') {
+                      window.applyCloudMasterData(parsed, data.sourceName || 'Ortak Depo Havuzu', true);
+                    }
+                  } catch (parseErr) {
+                    console.error("Ortak havuz okuma hatası:", parseErr);
+                  }
+                }
+              }
+            }, (error) => {
+              console.error("Ortak havuz bağlantı hatası:", error);
+            });
+          } catch (authErr) {
+            console.error("Oturum başlatma hatası:", authErr);
+          }
+        })();
+      } catch (initErr) {
+        console.error("Bulut başlatma hatası:", initErr);
+      }
+    }
   </script>
 </body>
 </html>
